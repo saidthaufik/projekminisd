@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GC Content Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header class="app-header">
+      <nav class="nav-shell" aria-label="Navigasi utama">
+        <a class="brand" href="https://www.ipb.ac.id/" target="_blank" rel="noopener">
+          <img
+            class="ipb-logo"
+            src="https://www.ipb.ac.id/wp-content/uploads/2023/12/Logo-IPB-University_Horizontal.png"
+            alt="IPB University"
+          >
+          <span class="brand-text">Sequence Analyzer</span>
+        </a>
+        <div class="nav-meta">
+          <span>FASTA</span>
+          <span>FASTQ</span>
+          <span>CSV</span>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero-section">
+        <div class="hero-copy">
+          <p class="eyebrow">Program Studi Bioinformatika</p>
+          <h1>Analisis GC content dari file sekuens DNA.</h1>
+          <p class="institution">IPB University</p>
+          <p class="hero-text">
+            Unggah FASTA atau FASTQ, lalu aplikasi akan menghitung frekuensi
+            nukleotida, mengurutkan sekuens berdasarkan GC content, menampilkan
+            top 3, membuat grafik, dan menyiapkan hasil CSV.
+          </p>
+        </div>
+
+        <form id="uploadForm" class="upload-panel">
+          <label class="drop-zone" for="sequenceFile">
+            <span class="drop-icon">+</span>
+            <span class="drop-title">Pilih file sekuens</span>
+            <span id="fileName" class="drop-detail">Format .fasta, .fa, .fna, .fastq, atau .fq</span>
+          </label>
+          <input id="sequenceFile" name="sequence_file" type="file" accept=".fasta,.fa,.fna,.fastq,.fq">
+
+          <div class="action-row">
+            <button id="analyzeButton" class="primary-button" type="submit">
+              <span class="button-icon">▶</span>
+              Analyze
+            </button>
+            <a id="downloadButton" class="ghost-button disabled" href="/download-csv" download>
+              <span class="button-icon">↓</span>
+              CSV
+            </a>
+          </div>
+          <p id="statusText" class="status-text">Belum ada file dianalisis.</p>
+        </form>
+      </section>
+
+      <section id="summarySection" class="summary-grid hidden" aria-live="polite">
+        <article class="metric-card">
+          <span class="metric-label">Total Sekuens</span>
+          <strong id="totalSequences">0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Total Basa</span>
+          <strong id="totalLength">0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Rata-rata GC</span>
+          <strong id="averageGc">0%</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">GC Tertinggi</span>
+          <strong id="highestGc">0%</strong>
+        </article>
+      </section>
+
+      <section id="resultSection" class="content-grid hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Top 3</p>
+              <h2>Sekuens dengan GC content tertinggi</h2>
+            </div>
+          </div>
+          <div id="topThreeList" class="top-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Visualisasi</p>
+              <h2>Top 3 GC content</h2>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="gcChart" width="760" height="420" aria-label="Grafik GC content"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="tableSection" class="panel table-panel hidden">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Hasil Lengkap</p>
+            <h2>Tabel analisis seluruh sekuens</h2>
+          </div>
+          <span id="rowCount" class="pill">0 baris</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>ID Sekuens</th>
+                <th>Length</th>
+                <th>A</th>
+                <th>T</th>
+                <th>G</th>
+                <th>C</th>
+                <th>N</th>
+                <th>GC (%)</th>
+                <th>Preview</th>
+              </tr>
+            </thead>
+            <tbody id="resultTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
+
